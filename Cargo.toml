@@ -1,0 +1,9 @@
+[package]
+name = "rocket-server"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+dotenvy = "0.15.7"
+rocket = "=0.6.0-rc.1"
+sqlx = { version = "=0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "tls-none"] }

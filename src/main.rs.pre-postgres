@@ -1,0 +1,107 @@
+#[macro_use]
+extern crate rocket;
+
+#[get("/")]
+fn index() -> rocket::response::content::RawHtml<&'static str> {
+    rocket::response::content::RawHtml(
+        r#"
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>OpenBSD Rust Server</title>
+            <meta charset="UTF-8">
+        </head>
+        <body>
+            <h1>Hello from OpenBSD!</h1>
+            <p>Your Rust Rocket web server is working.</p>
+            <p>Running inside UTM on macOS.</p>
+        </body>
+        </html>
+    "#,
+    )
+}
+
+#[get("/health")]
+fn health() -> &'static str {
+    info!(
+        event = "health_check",
+        route = "/health",
+        "Health Endpoint Called"
+    );
+
+    "OK"
+}
+
+#[catch(404)]
+fn not_found() -> rocket::response::content::RawHtml<&'static str> {
+    rocket::response::content::RawHtml(
+        r#"
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>404 - Page Not Found</title>
+            <style>
+                body {
+                    font-family: sans-serif;
+                    background: #f4f4f4;
+                    color: #333;
+                    text-align: center;
+                    padding: 80px 20px;
+                }
+                h1 { font-size: 4rem; margin-bottom: 10px; }
+                p { font-size: 1.2rem; }
+                a { color: #0066cc; }
+            </style>
+        </head>
+        <body>
+            <h1>404</h1>
+            <p>Sorry, the page you're looking for could not be found.</p>
+            <p><a href="/">Return to homepage</a></p>
+        </body>
+        </html>
+    "#,
+    )
+}
+
+#[catch(500)]
+fn internal_error() -> rocket::response::content::RawHtml<&'static str> {
+    rocket::response::content::RawHtml(
+        r#"
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>500 - Internal Server Error</title>
+            <style>
+                body {
+                    font-family: sans-serif;
+                    background: #f4f4f4;
+                    color: #333;
+                    text-align: center;
+                    padding: 80px 20px;
+                }
+                h1 { font-size: 4rem; margin-bottom: 10px; }
+                p { font-size: 1.2rem; }
+                a { color: #0066cc; }
+            </style>
+        </head>
+        <body>
+            <h1>500</h1>
+            <p>Sorry, something went wrong on our server.</p>
+            <p>We're working to fix the problem.</p>
+            <p><a href="/">Return to homepage</a></p>
+        </body>
+        </html>
+    "#,
+    )
+}
+
+#[launch]
+fn rocket() -> _ {
+    rocket::build()
+        .mount("/", routes![index, health])
+        .register("/", catchers![not_found, internal_error])
+}

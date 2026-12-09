@@ -955,8 +955,7 @@ This gives the server source code and configuration more than one recovery locat
 | Rust Git repository              | Committed locally     |
 | GitHub SSH authentication        | Successful            |
 | GitHub remote                    | Configured            |
-| GitHub push                      | Pending investigation |
-| OpenBSD configuration Git backup | Not yet created       |
+
 
 **Current local Rust commit:**
 

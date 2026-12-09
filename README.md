@@ -1,6 +1,8 @@
-# OpenBSD Rocket Server — Complete Command Reference
+# OpenBSD Rocket Server
 
 This document records the commands, configuration files, deployment procedures, database integration, logging setup, testing procedures, and Git backup configuration used to build and maintain the Rocket web server.
+
+<img width="1574" height="1052" alt="image" src="https://github.com/user-attachments/assets/baa7c0b9-62f9-45b9-aa2e-91522745bdbb" />
 
 ---
 

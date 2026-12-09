@@ -1,80 +1,77 @@
-# OpenBSD Rocket Server --- Complete Command Reference
+# OpenBSD Rocket Server — Complete Command Reference
 
-This document records the commands, configuration files, deployment
-procedures, database integration, logging setup, testing procedures, and
-Git backup configuration used to build and maintain the Rocket web
-server.
+This document records the commands, configuration files, deployment procedures, database integration, logging setup, testing procedures, and Git backup configuration used to build and maintain the Rocket web server.
 
-------------------------------------------------------------------------
+---
 
 ## 1. Server and application details
 
-  Setting                       Configuration
-  ----------------------------- -----------------------------------------
-  Operating system              OpenBSD
-  Hostname                      `openbsd.home.arpa`
-  Server IP                     `192.168.64.2`
-  Server user                   `jdedios`
-  Rocket project directory      `/home/jdedios/webserver/rocket-server`
-  Rocket listening address      `127.0.0.1:8000`
-  HTTPS address                 `https://openbsd.home.arpa:8443`
-  Rocket service                `rocket`
-  Rocket service account        `_rocket`
-  Installed executable          `/usr/local/bin/rocket-server`
-  PostgreSQL version            18.6
-  PostgreSQL database           `rocket_db`
-  PostgreSQL application role   `rocket_app`
-  PostgreSQL address            `127.0.0.1:5432`
-  PostgreSQL environment file   `/etc/rocket/rocket.env`
+| Setting | Configuration |
+|---|---|
+| Operating system | OpenBSD |
+| Hostname | `openbsd.home.arpa` |
+| Server IP | `192.168.64.2` |
+| Server user | `jdedios` |
+| Rocket project directory | `/home/jdedios/webserver/rocket-server` |
+| Rocket listening address | `127.0.0.1:8000` |
+| HTTPS address | `https://openbsd.home.arpa:8443` |
+| Rocket service | `rocket` |
+| Rocket service account | `_rocket` |
+| Installed executable | `/usr/local/bin/rocket-server` |
+| PostgreSQL version | 18.6 |
+| PostgreSQL database | `rocket_db` |
+| PostgreSQL application role | `rocket_app` |
+| PostgreSQL address | `127.0.0.1:5432` |
+| PostgreSQL environment file | `/etc/rocket/rocket.env` |
 
 ### Application architecture
 
 The application uses the following arrangement:
 
--   Rocket handles HTTP requests on `127.0.0.1:8000`.
--   relayd provides HTTPS access on port `8443`.
--   PostgreSQL runs locally and accepts connections on `127.0.0.1:5432`.
--   SQLx connects the Rust application to PostgreSQL.
--   The Rocket service runs under the dedicated `_rocket` account.
--   PostgreSQL credentials are loaded from `/etc/rocket/rocket.env`.
+- Rocket handles HTTP requests on `127.0.0.1:8000`.
+- relayd provides HTTPS access on port `8443`.
+- PostgreSQL runs locally and accepts connections on `127.0.0.1:5432`.
+- SQLx connects the Rust application to PostgreSQL.
+- The Rocket service runs under the dedicated `_rocket` account.
+- PostgreSQL credentials are loaded from `/etc/rocket/rocket.env`.
 
-------------------------------------------------------------------------
+---
 
 ## 2. Build the Rust application (OpenBSD)
 
 Navigate to the project:
 
-``` sh
+```sh
 cd /home/jdedios/webserver/rocket-server
 ```
 
 Check the Rust application:
 
-``` sh
+```sh
 cargo check
 ```
 
 Build the production executable:
 
-``` sh
+```sh
 cargo build --release
 ```
 
 The release executable is generated at:
 
-``` text
+```text
 target/release/rocket-server
 ```
 
 Install the executable:
 
-``` sh
+```sh
 doas install -o root -g wheel -m 755 target/release/rocket-server /usr/local/bin/rocket-server
 ```
 
 The installed executable is:
 
-``` text
+```text
 /usr/local/bin/rocket-server
 ```
 
@@ -82,17 +79,17 @@ The installed executable is:
 
 A pre-PostgreSQL executable backup was created at:
 
-``` text
+```text
 /usr/local/bin/rocket-server.pre-postgres
 ```
 
 The original Rust source backup is:
 
-``` text
+```text
 src/main.rs.pre-postgres
 ```
 
-------------------------------------------------------------------------
+---
 
 ## 3. Rocket application configuration
 
@@ -100,13 +97,13 @@ src/main.rs.pre-postgres
 
 Location:
 
-``` text
+```text
 /home/jdedios/webserver/rocket-server/Rocket.toml
 ```
 
 Contents:
 
-``` toml
+```toml
 [default]
 address = "127.0.0.1"
 port = 8000
@@ -117,7 +114,7 @@ workers = 4
 
 The deployed system configuration was recorded as:
 
-``` toml
+```toml
 [default]
 address = "127.0.0.1"
 port = 8000
@@ -127,34 +124,33 @@ cli_colors = false
 log_format = "pretty"
 ```
 
-The system configuration is kept in `/etc/rocket`, separate from the
-Rust project directory.
+The system configuration is kept in `/etc/rocket`, separate from the Rust project directory.
 
-------------------------------------------------------------------------
+---
 
 ## 4. Install and manage the Rocket service (OpenBSD)
 
 Enable Rocket at boot:
 
-``` sh
+```sh
 doas rcctl enable rocket
 ```
 
 Check service status:
 
-``` sh
+```sh
 doas rcctl check rocket
 ```
 
 Restart Rocket after configuration or binary changes:
 
-``` sh
+```sh
 doas rcctl restart rocket
 ```
 
 Other useful service commands:
 
-``` sh
+```sh
 doas rcctl start rocket
 doas rcctl stop rocket
 doas rcctl ls started
@@ -165,13 +161,13 @@ doas rcctl ls failed
 
 Location:
 
-``` text
+```text
 /etc/rc.d/rocket
 ```
 
 Contents:
 
-``` ksh
+```ksh
 #!/bin/ksh
 daemon="/usr/local/bin/rocket-server"
 daemon_user="_rocket"
@@ -185,25 +181,25 @@ rc_cmd "$1"
 
 The service runs as `_rocket`, not as root.
 
-------------------------------------------------------------------------
+---
 
 ## 5. PostgreSQL database configuration
 
 ### Database details
 
-  Setting              Value
-  -------------------- ---------------
-  PostgreSQL version   18.6
-  Database             `rocket_db`
-  Application role     `rocket_app`
-  Host                 `127.0.0.1`
-  Port                 `5432`
-  Authentication       SCRAM-SHA-256
-  Database access      Local only
+| Setting | Value |
+|---|---|
+| PostgreSQL version | 18.6 |
+| Database | `rocket_db` |
+| Application role | `rocket_app` |
+| Host | `127.0.0.1` |
+| Port | `5432` |
+| Authentication | SCRAM-SHA-256 |
+| Database access | Local only |
 
 The existing PostgreSQL data directory was preserved:
 
-``` text
+```text
 /var/postgresql/data
 ```
 
@@ -213,13 +209,13 @@ It was not reinitialized.
 
 Location:
 
-``` text
+```text
 /etc/rocket/rocket.env
 ```
 
 The file contains:
 
-``` text
+```text
 PGHOST=127.0.0.1
 PGPORT=5432
 PGUSER=rocket_app
@@ -231,7 +227,7 @@ The actual password must remain private.
 
 Permissions:
 
-``` sh
+```sh
 doas chown root:_rocket /etc/rocket/rocket.env
 doas chmod 640 /etc/rocket/rocket.env
 ```
@@ -240,84 +236,84 @@ The environment file is readable by root and the `_rocket` group.
 
 **Security requirements:**
 
--   Never commit `rocket.env` to Git.
--   Never put the PostgreSQL password in Rust source code.
--   Never upload the environment file to GitHub.
--   Never include it in a public or private source-code repository.
+- Never commit `rocket.env` to Git.
+- Never put the PostgreSQL password in Rust source code.
+- Never upload the environment file to GitHub.
+- Never include it in a public or private source-code repository.
 
 ### Rust database integration
 
 The application uses:
 
--   SQLx 0.9.1
--   PostgreSQL support
--   Tokio runtime
--   `tls-none`
--   dotenvy 0.15.7
--   Rocket 0.6.0-rc.1
+- SQLx 0.9.1
+- PostgreSQL support
+- Tokio runtime
+- `tls-none`
+- dotenvy 0.15.7
+- Rocket 0.6.0-rc.1
 
 The Rocket startup fairing:
 
-1.  Loads `/etc/rocket/rocket.env`.
-2.  Reads the PostgreSQL connection variables.
-3.  Creates a PostgreSQL connection pool.
-4.  Manages the pool through Rocket state.
-5.  Aborts startup if the database connection fails.
+1. Loads `/etc/rocket/rocket.env`.
+2. Reads the PostgreSQL connection variables.
+3. Creates a PostgreSQL connection pool.
+4. Manages the pool through Rocket state.
+5. Aborts startup if the database connection fails.
 
 ### Database health endpoint
 
 The application includes:
 
-``` text
+```text
 /db-health
 ```
 
 It executes:
 
-``` sql
+```sql
 SELECT 1;
 ```
 
 A successful response is:
 
-``` text
+```text
 HTTP/1.1 200 OK
 
 OK
 ```
 
-------------------------------------------------------------------------
+---
 
 ## 6. Test Rocket locally (OpenBSD)
 
 Test the home page:
 
-``` sh
+```sh
 curl -i http://127.0.0.1:8000/
 ```
 
 Test the health endpoint, if configured:
 
-``` sh
+```sh
 curl -i http://127.0.0.1:8000/health
 ```
 
 Test the PostgreSQL health endpoint:
 
-``` sh
+```sh
 curl -i http://127.0.0.1:8000/db-health
 ```
 
 Expected database health response:
 
-``` text
+```text
 HTTP/1.1 200 OK
 OK
 ```
 
 The `/db-health` endpoint was successfully tested on the server.
 
-------------------------------------------------------------------------
+---
 
 ## 7. HTTPS and certificate verification
 
@@ -325,13 +321,13 @@ The `/db-health` endpoint was successfully tested on the server.
 
 Public certificate:
 
-``` text
+```text
 /etc/ssl/openbsd.home.arpa.crt
 ```
 
 Private key:
 
-``` text
+```text
 /etc/ssl/private/openbsd.home.arpa.key
 ```
 
@@ -339,7 +335,7 @@ The private key must remain restricted to root.
 
 ### Verify certificate (Mac)
 
-``` sh
+```sh
 security verify-cert \
   -c ~/Downloads/openbsd.home.arpa.crt \
   -p ssl \
@@ -348,33 +344,32 @@ security verify-cert \
 
 Expected result:
 
-``` text
+```text
 certificate verification successful.
 ```
 
 ### Test HTTPS from Mac
 
-``` sh
+```sh
 curl -v https://openbsd.home.arpa:8443/health
 ```
 
 Test the PostgreSQL health endpoint:
 
-``` sh
+```sh
 curl -i https://openbsd.home.arpa:8443/db-health
 ```
 
 Expected response:
 
-``` text
+```text
 HTTP/1.1 200 OK
 OK
 ```
 
-The PostgreSQL health endpoint was successfully tested from the Mac over
-HTTPS.
+The PostgreSQL health endpoint was successfully tested from the Mac over HTTPS.
 
-------------------------------------------------------------------------
+---
 
 ## 8. System logging (OpenBSD)
 
@@ -382,31 +377,30 @@ HTTPS.
 
 File:
 
-``` text
+```text
 /etc/rc.conf.local
 ```
 
 Recorded contents:
 
-``` sh
+```sh
 pkg_scripts=smbd tailscaled rocket
 rocket_logger=daemon.info
 ```
 
-OpenBSD recommends using `rcctl` or `/etc/rc.conf.local` for local
-service configuration rather than editing `/etc/rc.conf` directly.
+OpenBSD recommends using `rcctl` or `/etc/rc.conf.local` for local service configuration rather than editing `/etc/rc.conf` directly.
 
 ### Syslog configuration
 
 File:
 
-``` text
+```text
 /etc/syslog.conf
 ```
 
 Rocket logging rules:
 
-``` text
+```text
 daemon.info                      /var/log/daemon
 
 !rocket
@@ -415,7 +409,7 @@ daemon.info    /var/log/rocket.log
 
 Reload syslog after editing:
 
-``` sh
+```sh
 doas rcctl reload syslogd
 ```
 
@@ -423,31 +417,31 @@ doas rcctl reload syslogd
 
 First test:
 
-``` sh
+```sh
 logger -p daemon.info -t rocket "ROCKET_LOG_TEST"
 ```
 
 Second test:
 
-``` sh
+```sh
 logger -p daemon.info -t rocket "Testing Rocket logging"
 ```
 
 Inspect the Rocket log:
 
-``` sh
+```sh
 doas tail -20 /var/log/rocket.log
 ```
 
 Follow the log continuously:
 
-``` sh
+```sh
 doas tail -f /var/log/rocket.log
 ```
 
 Stop following the log with:
 
-``` text
+```text
 Ctrl+C
 ```
 
@@ -455,68 +449,67 @@ Ctrl+C
 
 File:
 
-``` text
+```text
 /etc/newsyslog.conf
 ```
 
 Rocket log rotation entry:
 
-``` text
+```text
 /var/log/rocket.log    600:wheel    600    7    1024    *    Z
 ```
 
 Validate configuration without actually rotating logs:
 
-``` sh
+```sh
 doas newsyslog -n -v
 ```
 
-------------------------------------------------------------------------
+---
 
 ## 9. Important system configuration files
 
 The following files are part of the server configuration:
 
-  File                                       Purpose
-  ------------------------------------------ ----------------------------------
-  `/etc/rocket/Rocket.toml`                  Rocket application configuration
-  `/etc/rc.d/rocket`                         Rocket service startup script
-  `/etc/rc.conf.local`                       Local service configuration
-  `/etc/syslog.conf`                         System logging rules
-  `/etc/newsyslog.conf`                      Log rotation
-  `/etc/relayd.conf`                         HTTPS relay configuration
-  `/etc/pf.conf`                             Packet filter configuration
-  `/etc/ssl/openbsd.home.arpa.crt`           Public TLS certificate
-  `/etc/ssl/private/openbsd.home.arpa.key`   Private TLS key
-  `/etc/rocket/rocket.env`                   PostgreSQL credentials
+| File | Purpose |
+|---|---|
+| `/etc/rocket/Rocket.toml` | Rocket application configuration |
+| `/etc/rc.d/rocket` | Rocket service startup script |
+| `/etc/rc.conf.local` | Local service configuration |
+| `/etc/syslog.conf` | System logging rules |
+| `/etc/newsyslog.conf` | Log rotation |
+| `/etc/relayd.conf` | HTTPS relay configuration |
+| `/etc/pf.conf` | Packet filter configuration |
+| `/etc/ssl/openbsd.home.arpa.crt` | Public TLS certificate |
+| `/etc/ssl/private/openbsd.home.arpa.key` | Private TLS key |
+| `/etc/rocket/rocket.env` | PostgreSQL credentials |
 
 **Backup exclusions:**
 
 Do not add the following to a normal source-code Git repository:
 
-``` text
+```text
 /etc/rocket/rocket.env
 /etc/ssl/private/openbsd.home.arpa.key
 ```
 
-Review certificates and any other sensitive configuration before
-deciding whether they belong in a backup.
+Review certificates and any other sensitive configuration before deciding whether they belong in a backup.
 
-------------------------------------------------------------------------
+---
 
-# PART TWO --- GIT BACKUP CONFIGURATION
+# PART TWO — GIT BACKUP CONFIGURATION
 
 ## 10. Install and verify Git
 
 Check Git version:
 
-``` sh
+```sh
 git --version
 ```
 
 Installed version:
 
-``` text
+```text
 git version 2.55.0
 ```
 
@@ -524,31 +517,31 @@ git version 2.55.0
 
 Project directory:
 
-``` text
+```text
 /home/jdedios/webserver/rocket-server
 ```
 
 Navigate to it:
 
-``` sh
+```sh
 cd /home/jdedios/webserver/rocket-server
 ```
 
 Inspect files:
 
-``` sh
+```sh
 ls -la
 ```
 
 List tracked files:
 
-``` sh
+```sh
 git ls-files
 ```
 
 Check repository status:
 
-``` sh
+```sh
 git status --short --branch
 ```
 
@@ -556,13 +549,13 @@ git status --short --branch
 
 Edit the file:
 
-``` sh
+```sh
 vi .gitignore
 ```
 
 Current intended exclusions:
 
-``` gitignore
+```gitignore
 # Rust build output
 /target/
 
@@ -599,49 +592,47 @@ Current intended exclusions:
 .vscode/
 ```
 
-The exclusions help prevent accidental commits of secrets, database
-dumps, certificates, and build artifacts.
+The exclusions help prevent accidental commits of secrets, database dumps, certificates, and build artifacts.
 
 ## 12. Inspect Rust source before committing
 
 List source files:
 
-``` sh
+```sh
 find src -type f -print
 ```
 
 Search for potentially sensitive values:
 
-``` sh
+```sh
 grep -nEi 'password|postgres://|postgresql://|secret|api_key|private_key' src/*.rs
 ```
 
-The inspected Rust source contained references to `PGPASSWORD`, but no
-hardcoded PostgreSQL password.
+The inspected Rust source contained references to `PGPASSWORD`, but no hardcoded PostgreSQL password.
 
 ## 13. Stage Rust project files
 
 The following files were explicitly staged:
 
-``` sh
+```sh
 git add .gitignore Cargo.toml Cargo.lock Rocket.toml src/main.rs src/main.rs.pre-postgres
 ```
 
 Inspect staged files:
 
-``` sh
+```sh
 git status
 ```
 
 Check staged changes:
 
-``` sh
+```sh
 git diff --cached --check
 ```
 
 The six committed files were:
 
-``` text
+```text
 .gitignore
 Cargo.lock
 Cargo.toml
@@ -654,25 +645,25 @@ src/main.rs.pre-postgres
 
 Configure the author name:
 
-``` sh
+```sh
 git config user.name "jdedios"
 ```
 
 Configure the email:
 
-``` sh
+```sh
 git config user.email "jeromededios.de@proton.me"
 ```
 
 Verify:
 
-``` sh
+```sh
 git config user.name && git config user.email
 ```
 
 Confirmed identity:
 
-``` text
+```text
 Jerome de Dios
 jeromededios.de@proton.me
 ```
@@ -683,19 +674,19 @@ These settings are local to the project repository.
 
 Command:
 
-``` sh
+```sh
 git commit -m "Initial backup of Rocket PostgreSQL application"
 ```
 
 Successful commit:
 
-``` text
+```text
 d2a549b
 ```
 
 Commit description:
 
-``` text
+```text
 Initial backup of Rocket PostgreSQL application
 ```
 
@@ -703,47 +694,46 @@ Six files changed, with 2,958 insertions.
 
 Verify the working tree:
 
-``` sh
+```sh
 git status
 ```
 
 Expected result:
 
-``` text
+```text
 On branch master
 nothing to commit, working tree clean
 ```
 
-------------------------------------------------------------------------
+---
 
 ## 16. Configure GitHub remote
 
 GitHub repository:
 
-``` text
+```text
 https://github.com/jdedios-de/rust-rocket-openbsd
 ```
 
 Initial HTTPS remote:
 
-``` sh
+```sh
 git remote add origin https://github.com/jdedios-de/rust-rocket-openbsd.git
 ```
 
 Rename the branch:
 
-``` sh
+```sh
 git branch -M main
 ```
 
 Inspect remote:
 
-``` sh
+```sh
 git remote -v
 ```
 
-The HTTPS authentication attempt failed because GitHub rejected the
-username/token credentials.
+The HTTPS authentication attempt failed because GitHub rejected the username/token credentials.
 
 The repository was subsequently switched to SSH.
 
@@ -751,31 +741,31 @@ The repository was subsequently switched to SSH.
 
 Inspect SSH directory:
 
-``` sh
+```sh
 ls -la ~/.ssh
 ```
 
 Existing private key:
 
-``` text
+```text
 ~/.ssh/id_ed25519
 ```
 
 Generate the matching public key:
 
-``` sh
+```sh
 ssh-keygen -y -f ~/.ssh/id_ed25519 > ~/.ssh/id_ed25519.pub
 ```
 
 Display the public key:
 
-``` sh
+```sh
 cat ~/.ssh/id_ed25519.pub
 ```
 
 The public key was added to:
 
-``` text
+```text
 GitHub → Settings → SSH and GPG keys
 ```
 
@@ -787,13 +777,13 @@ The private key must never be shared or uploaded.
 
 Test authentication:
 
-``` sh
+```sh
 ssh -T git@github.com
 ```
 
 Successful response:
 
-``` text
+```text
 Hi jdedios-de! You've successfully authenticated, but GitHub does not provide shell access.
 ```
 
@@ -803,19 +793,19 @@ This confirms that SSH authentication works.
 
 Set SSH remote:
 
-``` sh
+```sh
 git remote set-url origin git@github.com:jdedios-de/rust-rocket-openbsd.git
 ```
 
 Verify:
 
-``` sh
+```sh
 git remote -v
 ```
 
 Confirmed remote:
 
-``` text
+```text
 origin  git@github.com:jdedios-de/rust-rocket-openbsd.git (fetch)
 origin  git@github.com:jdedios-de/rust-rocket-openbsd.git (push)
 ```
@@ -824,77 +814,74 @@ origin  git@github.com:jdedios-de/rust-rocket-openbsd.git (push)
 
 Push command:
 
-``` sh
+```sh
 git push -u origin main
 ```
 
 The push failed with:
 
-``` text
+```text
 fatal: the receiving end does not support this repository's hash algorithm
 ```
 
 Check the local Git object format:
 
-``` sh
+```sh
 git rev-parse --show-object-format
 ```
 
 Confirmed local format:
 
-``` text
+```text
 sha1
 ```
 
-SSH authentication is successful, and the remote URL is correctly
-configured. The push problem remains unresolved.
+SSH authentication is successful, and the remote URL is correctly configured. The push problem remains unresolved.
 
-Do not delete the local repository or its commit while investigating
-this issue.
+Do not delete the local repository or its commit while investigating this issue.
 
-------------------------------------------------------------------------
+---
 
 ## 20. Useful Git commands for regular maintenance
 
-  Purpose                         Command
-  ------------------------------- --------------------------------------
-  Check repository status         `git status`
-  Show recent commits             `git log --oneline`
-  Show changed files              `git status --short`
-  Stage one file                  `git add filename`
-  Stage all non-ignored changes   `git add .`
-  Commit changes                  `git commit -m "Description"`
-  View commit history             `git log`
-  Unstage a file                  `git restore --staged filename`
-  Restore a modified file         `git restore filename`
-  Push to GitHub                  `git push`
-  Pull remote changes             `git pull`
-  Show remote URLs                `git remote -v`
-  Show current branch             `git branch --show-current`
-  Show Git object format          `git rev-parse --show-object-format`
+| Purpose | Command |
+|---|---|
+| Check repository status | `git status` |
+| Show recent commits | `git log --oneline` |
+| Show changed files | `git status --short` |
+| Stage one file | `git add filename` |
+| Stage all non-ignored changes | `git add .` |
+| Commit changes | `git commit -m "Description"` |
+| View commit history | `git log` |
+| Unstage a file | `git restore --staged filename` |
+| Restore a modified file | `git restore filename` |
+| Push to GitHub | `git push` |
+| Pull remote changes | `git pull` |
+| Show remote URLs | `git remote -v` |
+| Show current branch | `git branch --show-current` |
+| Show Git object format | `git rev-parse --show-object-format` |
 
-**Warning:** `git restore filename` can discard uncommitted changes.
-Check status before using it.
+**Warning:** `git restore filename` can discard uncommitted changes. Check status before using it.
 
-------------------------------------------------------------------------
+---
 
-# PART THREE --- FUTURE BACKUP PLAN
+# PART THREE — FUTURE BACKUP PLAN
 
 ## 21. Separate the application and system configuration repositories
 
 Recommended repository arrangement:
 
-### Repository 1 --- Rust application
+### Repository 1 — Rust application
 
 GitHub:
 
-``` text
+```text
 jdedios-de/rust-rocket-openbsd
 ```
 
 Contents:
 
-``` text
+```text
 .gitignore
 Cargo.toml
 Cargo.lock
@@ -902,20 +889,19 @@ Rocket.toml
 src/
 ```
 
-This repository preserves the Rust application and its project
-configuration.
+This repository preserves the Rust application and its project configuration.
 
-### Repository 2 --- OpenBSD system configuration
+### Repository 2 — OpenBSD system configuration
 
 Proposed GitHub repository:
 
-``` text
+```text
 jdedios-de/openbsd-server-config
 ```
 
 Potential contents:
 
-``` text
+```text
 etc/
 ├── rc.d/
 │   └── rocket
@@ -932,7 +918,7 @@ Only reviewed, non-secret configuration files should be included.
 
 Do not include:
 
-``` text
+```text
 /etc/rocket/rocket.env
 /etc/ssl/private/openbsd.home.arpa.key
 ```
@@ -941,57 +927,53 @@ The PostgreSQL password and private TLS key must remain outside Git.
 
 ## 22. Additional backup recommendation
 
-A Git repository on the OpenBSD server is useful for version history,
-but it does not protect against loss of the server's disk.
+A Git repository on the OpenBSD server is useful for version history, but it does not protect against loss of the server's disk.
 
 After the GitHub push issue is resolved, maintain:
 
-1.  A local Git repository on OpenBSD.
-2.  A private GitHub repository.
-3.  An additional backup on another computer or external storage.
+1. A local Git repository on OpenBSD.
+2. A private GitHub repository.
+3. An additional backup on another computer or external storage.
 
-This gives the server source code and configuration more than one
-recovery location.
+This gives the server source code and configuration more than one recovery location.
 
-------------------------------------------------------------------------
+---
 
 # CURRENT PROJECT STATUS
 
-  Component                          Status
-  ---------------------------------- -----------------------
-  Rust application                   Working
-  Release build                      Successful
-  Rocket service                     Running
-  PostgreSQL integration             Successful
-  Database health endpoint           Successful
-  HTTPS through relayd               Successful
-  Certificate verification           Successful on Mac
-  Rocket syslog logging              Configured
-  Log rotation                       Configured
-  Rust Git repository                Committed locally
-  GitHub SSH authentication          Successful
-  GitHub remote                      Configured
-  GitHub push                        Pending investigation
-  OpenBSD configuration Git backup   Not yet created
+| Component                        | Status                |
+| -------------------------------- | --------------------- |
+| Rust application                 | Working               |
+| Release build                    | Successful            |
+| Rocket service                   | Running               |
+| PostgreSQL integration           | Successful            |
+| Database health endpoint         | Successful            |
+| HTTPS through relayd             | Successful            |
+| Certificate verification         | Successful on Mac     |
+| Rocket syslog logging            | Configured            |
+| Log rotation                     | Configured            |
+| Rust Git repository              | Committed locally     |
+| GitHub SSH authentication        | Successful            |
+| GitHub remote                    | Configured            |
+| GitHub push                      | Pending investigation |
+| OpenBSD configuration Git backup | Not yet created       |
 
 **Current local Rust commit:**
 
-``` text
+```text
 d2a549b
 ```
 
 **Current Git branch:**
 
-``` text
+```text
 main
 ```
 
 **Current GitHub SSH remote:**
 
-``` text
+```text
 git@github.com:jdedios-de/rust-rocket-openbsd.git
 ```
 
-**Important:** The local Rust Git commit is safe. The GitHub push must
-be resolved before considering the off-server application backup
-complete.
+**Important:** The local Rust Git commit is safe. The GitHub push must be resolved before considering the off-server application backup complete.
